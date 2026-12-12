@@ -28,7 +28,7 @@ export const sendMessage = async (req,res)=>{
     });
 };
 export const getMessages = async (req,res)=>{
-    const {page=1 , limit=2} = req.query;
+    const {page=1 , limit=10} = req.query;
     const receiverId = req.user._id;
     const skip = (page-1)*limit;
 
