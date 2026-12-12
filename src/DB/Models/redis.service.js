@@ -1,5 +1,5 @@
 
-import { readisClient } from "./redis.connection.js";
+import { redisClient } from "./redis.connection.js";
 
 
 export const revokeTokenKeyPrefix =  ({userId})=>{
@@ -15,11 +15,11 @@ export const set = async ({Key,Value,ttl=null})=>{
     try {
         const data = typeof Value != "string" ? JSON.stringify(Value):Value;
         if(ttl){
-            return await readisClient.set(Key,data,{
+            return await redisClient.set(Key,data,{
                 EX: ttl 
             });
         }else{
-            return await readisClient.set(Key,data)
+            return await redisClient.set(Key,data)
         }
     } catch (error) {
         console.error("redis set Error",error);
@@ -28,7 +28,7 @@ export const set = async ({Key,Value,ttl=null})=>{
 
 export const get = async ({Key})=>{
     try {
-         const data = await readisClient.get(Key);
+         const data = await redisClient.get(Key);
          return data ;
     } catch (error) {
        console.error("redis get Error",error)
@@ -37,15 +37,15 @@ export const get = async ({Key})=>{
 // update يعني تعدل قيمته
 export const update = async ({Key,Value,ttl=null})=>{
     try {
-        const isExists = await readisClient.exists(Key);
+        const isExists = await redisClient.exists(Key);
         if(!isExists) return false;
        const data = typeof Value != "string" ? JSON.stringify(Value):Value;
         if(ttl){
-            return await readisClient.set(Key,data,{
+            return await redisClient.set(Key,data,{
                  EX: ttl 
             });
         }else{
-            return await readisClient.set(Key,data)
+            return await redisClient.set(Key,data)
         }
     } catch (error) {
          console.error("redis Update Error",error);
@@ -55,7 +55,7 @@ export const update = async ({Key,Value,ttl=null})=>{
 export const del = async ({Key})=>{
     try {
       
-        return await readisClient.del(Key)
+        return await redisClient.del(Key)
     } catch (error) {
          console.error("redis Del Error",error);
     }
@@ -64,7 +64,7 @@ export const del = async ({Key})=>{
 export const expire = async ({Key,ttl})=>{
     try {
          
-        return await readisClient.expire(Key,ttl);
+        return await redisClient.expire(Key,ttl);
     } catch (error) {
          console.error("redis Expire Error",error);
     }
@@ -73,7 +73,7 @@ export const expire = async ({Key,ttl})=>{
 export const ttl = async ({Key})=>{
     try {
        
-        return await readisClient.ttl(Key);
+        return await redisClient.ttl(Key);
     } catch (error) {
          console.error("redis Expire Error",error);
     }
@@ -81,7 +81,7 @@ export const ttl = async ({Key})=>{
 
 export const Keys = async ({pattern})=>{
     try {
-        return await  readisClient.keys(pattern);
+        return await  redisClient.keys(pattern);
     } catch (error) {
         console.error("redis Keys Error",error);
     }

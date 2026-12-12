@@ -2,7 +2,7 @@ import { createClient } from "redis";
 import { REDIS_URL } from "../../config/config.service.js";
 import chalk from "chalk";
 
-export const readisClient = createClient({
+export const redisClient = createClient({
     url:REDIS_URL,
 });
 
@@ -10,7 +10,7 @@ export const readisClient = createClient({
 export const redisConnection = async ()=>{
     try {
 
-       await  readisClient.connect();
+       await  redisClient.connect();
        console.log(chalk.bgGreen("redis Connected successfuly"));
        
     

@@ -1,4 +1,4 @@
-import { BadRequestException } from "../Utils/respones/err.respones.js";
+import { BadRequestException } from "../Utils/responses/error.responses.js";
 import joi from "joi";
 import mongoose from "mongoose"
 import {

@@ -1,4 +1,4 @@
-import{TooManyRequestException} from "../Utils/respones/err.respones.js";
+import{TooManyRequestException} from "../Utils/responses/error.responses.js";
 
 const ipRequest = {};
 

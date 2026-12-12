@@ -10,8 +10,8 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
-} from "../../Utils/respones/err.respones.js";
-import { successResponses } from "../../Utils/respones/success.respones.js";
+} from "../../Utils/responses/error.responses.js";
+import { successResponses } from "../../Utils/responses/success.responses.js";
 import { encrypt } from "../../Utils/security/encryption.security.js";
 import {
   compareHash,

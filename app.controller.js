@@ -1,4 +1,4 @@
-import { glopalHandelError } from "./src/Utils/respones/err.respones.js";
+import { glopalHandelError } from "./src/Utils/responses/error.responses.js";
 import { authRouter, messageRouter, userRouter } from "./src/Modules/index.js";
 import { connectDB } from "./src/DB/Models/connection.js";
 import cors from "cors";

@@ -6,7 +6,7 @@ import {
   BadRequestException,
   ForbiddenException,
   UnauthorizedException,
-} from "../Utils/respones/err.respones.js";
+} from "../Utils/responses/error.responses.js";
 import { getSignature, verifyToken } from "../Utils/token/token.js";
 import tokenModel from "../DB/Models/token.model.js";
 import { findOne } from "../DB/DB.repository.js";
