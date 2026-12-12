@@ -12,6 +12,7 @@ router.patch("/confirmEmail", validation(authValidation.confirmEmailSchema), aut
 router.patch("/forgetPassword", validation(authValidation.forgetPasswordSchema), authService.forgetPassword);
 router.patch("/resetPassword", validation(authValidation.resetPasswordSchema), authService.resetPassword);
 router.post("/social-login",authService.loginWithGoogle);
+router.post("/refresh-token",authentication({ tokenType: tokenTypeEnum.REFRESH }),authService.refreshToken);
 router.post("/logout",authentication({ tokenType: tokenTypeEnum.ACCESS }),authService.logout);
 router.post("/logout-With-Redis",authentication({tokenType:tokenTypeEnum.ACCESS}),authService.logoutWithRedis);
 export default router;
