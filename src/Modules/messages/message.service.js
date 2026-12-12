@@ -1,11 +1,16 @@
 import { create, findOne,find, countDocuments, findById } from "../../DB/DB.repository.js";
 import messageModel from "../../DB/Models/message.model.js";
-import { NotFoundException } from "../../Utils/responses/error.responses.js";
+import { BadRequestException, NotFoundException } from "../../Utils/responses/error.responses.js";
 import { successResponses } from "../../Utils/responses/success.responses.js";
 import {userModel} from "../../DB/Models/user.model.js"
 export const sendMessage = async (req,res)=>{
     const {receiverId} = req.params;
     const {content} = req.body;
+    // the sender is whoever the access token belongs to, never the client body
+    const senderId = req.user._id;
+
+    if (receiverId === senderId.toString())
+        throw BadRequestException({message:"you cannot send a message to yourself"});
 
     const receiver = await findOne({
         model:userModel,
@@ -17,10 +22,10 @@ export const sendMessage = async (req,res)=>{
     if(!receiver) throw NotFoundException({message:"receiver Noot Found Or Account Is Freezed "});
     const message = await create({
         model:messageModel,
-        data:{content,receiverId}
+        data:{content,receiverId,senderId}
     });
 
-    successResponses({
+    return successResponses({
         res,
         message:"message send successfuly",
         statusCode:201,

@@ -14,6 +14,11 @@ const messageSchema = new mongoose.Schema(
         ref:"user",
         required:true
     },
+    senderId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"user",
+        required:true
+    },
     isRead:{
         type:Boolean,
         default:false
@@ -26,6 +31,7 @@ const messageSchema = new mongoose.Schema(
   { timestamps: true },
 );
     messageSchema.index({receiverId:1})
+    messageSchema.index({senderId:1})
 const messageModel = mongoose.model("message", messageSchema);
 
 export default messageModel;
