@@ -73,7 +73,7 @@ router.patch(
   userService.resoreAccount,
 );
 router.delete(
-  "/:userId/dard-Dlete-account", 
+  "/:userId/delete-account", 
   authentication({ tokenType: tokenTypeEnum.ACCESS }),
   authorization({ accessRole: [ roleEnum.ADMIN] }),
   validation(userValidation.hardDeleteSchema),
