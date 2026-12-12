@@ -1,7 +1,6 @@
 import {
   findOne,
   create,
-  findById,
   updateOne,
   findOneAndUpdate,
 } from "../../DB/DB.repository.js";
@@ -20,13 +19,11 @@ import {
 } from "../../Utils/security/security.hash.js";
 import { getNewLoginCredentials } from "../../Utils/token/token.js";
 import { OAuth2Client } from "google-auth-library";
-import { ACCESS_USER_SECRET_TOKEN_EXPIRES_IN, CLIENT_ID } from "../../config/config.service.js";
+import { CLIENT_ID } from "../../config/config.service.js";
 import { providerEnum } from "../../Utils/enums/user.enum.js";
 
 import { logoutTypeEnum } from "../../Utils/enums/user.enum.js";
 import tokenModel from "../../DB/Models/token.model.js";
-import { sendMail, emailSubject } from "../../Utils/emails/email.Utlis.js";
-import { template } from "../../Utils/emails/generateHTML.js";
 import { emailEvents } from "../../Utils/events/email.event.js";
 import { generateOTP } from "../../Utils/generateOtp.js";
 import { revokeTokenKey, set } from "../../DB/Models/redis.service.js";

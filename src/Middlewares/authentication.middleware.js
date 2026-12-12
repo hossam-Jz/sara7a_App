@@ -8,7 +8,6 @@ import {
   UnauthorizedException,
 } from "../Utils/respones/err.respones.js";
 import { getSignature, verifyToken } from "../Utils/token/token.js";
-import jwt from "jsonwebtoken";
 import tokenModel from "../DB/Models/token.model.js";
 import { findOne } from "../DB/DB.repository.js";
 import { get, revokeTokenKey } from "../DB/Models/redis.service.js";
