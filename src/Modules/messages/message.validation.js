@@ -16,7 +16,7 @@ export const toggleReadSchema = {
         messageId:generalFileds.messageId
     })
 }
-export const toggleFavotiteSchema = {
+export const toggleFavoriteSchema = {
     params:joi.object({
         messageId:generalFileds.messageId
     })

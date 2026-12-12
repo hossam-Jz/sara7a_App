@@ -24,8 +24,8 @@ router.patch("/:messageId/read",authentication({ tokenType: tokenTypeEnum.ACCESS
 validation(messageValidation.toggleReadSchema),
   messageService.toggleRead);
   
-router.patch("/:messageId/favotite",authentication({ tokenType: tokenTypeEnum.ACCESS }),
-validation(messageValidation.toggleFavotiteSchema),
+router.patch("/:messageId/favorite",authentication({ tokenType: tokenTypeEnum.ACCESS }),
+validation(messageValidation.toggleFavoriteSchema),
   messageService.toggleFavorites);
 
 export default router;
