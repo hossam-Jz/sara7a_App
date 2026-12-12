@@ -13,7 +13,7 @@ router.patch("/forgetPassword", validation(authValidation.forgetPasswordSchema),
 router.patch("/resetPassword", validation(authValidation.resetPasswordSchema), authService.resetPassword);
 router.post("/social-login",authService.loginWithGoogle);
 router.post("/refresh-token",authentication({ tokenType: tokenTypeEnum.REFRESH }),authService.refreshToken);
-router.post("/logout",authentication({ tokenType: tokenTypeEnum.ACCESS }),authService.logout);
+router.post("/logout",authentication({ tokenType: tokenTypeEnum.ACCESS }),validation(authValidation.logoutSchema),authService.logout);
 router.post("/logout-with-redis",authentication({tokenType:tokenTypeEnum.ACCESS}),authService.logoutWithRedis);
 export default router;
  

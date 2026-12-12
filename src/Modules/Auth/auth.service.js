@@ -224,6 +224,9 @@ export const logout = async (req, res) => {
         data: { changeCredindialsTime: Date.now() },
       });
       status = 200;
+      break;
+    default:
+      throw BadRequestException({ message: "Invalid logout flag" });
   }
   return successResponses({
     res,
