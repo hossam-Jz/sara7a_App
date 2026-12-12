@@ -78,6 +78,7 @@ These are breaking, so a saved Postman request or a client needs updating:
 
 - `DELETE /api/user/:userId/dard-Dlete-account` is now `DELETE /api/user/:userId/delete-account`.
 - `POST /api/auth/logout-With-Redis` is now `POST /api/auth/logout-with-redis`.
+- `PATCH /api/user/:userId/resotre-account` is now `PATCH /api/user/:userId/restore-account`.
 - `POST /api/message/send-message/:receiverId` now requires an access token, takes the sender from that token, and stores it as `senderId`. **Messages created before this change have no sender**, so they come back without one; they are still readable.
 - `POST /api/auth/logout` needs a valid `flag`; an unknown one is a 400 instead of a 200 that did nothing.
 - The inbox default page size is 10 instead of 2.
