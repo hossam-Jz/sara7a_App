@@ -1,6 +1,13 @@
 import crypto from "node:crypto";
 import { ENC_KEY } from "../../config/config.service.js";
 import { Buffer } from "node:buffer";
+if (!ENC_KEY || Buffer.byteLength(ENC_KEY) !== 32) {
+  // AES-256 needs exactly 32 bytes; without this the app crashed later with
+  // "Invalid key length" the first time a phone number was encrypted
+  throw new Error(
+    "ENC_KEY must be set to exactly 32 characters (AES-256) in src/config/dev.env",
+  );
+}
 const ENCRYPTION_SECRET_KEY = Buffer.from(ENC_KEY);
 const iv_length = 16;
 
