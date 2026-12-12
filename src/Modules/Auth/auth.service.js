@@ -333,3 +333,25 @@ export const logoutWithRedis = async (req, res) => {
   });
 };
 
+export const refreshToken = async (req, res) => {
+  const { user, decoded } = req;
+
+  // rotate: the refresh token that was just used is revoked in Redis for its
+  // remaining lifetime, so the same refresh token cannot be used twice.
+  const ttl = decoded.exp - Math.floor(Date.now() / 1000);
+  if (ttl > 0) {
+    await set({
+      Key: revokeTokenKey({ userId: decoded.id, jti: decoded.jti }),
+      Value: decoded.jti,
+      ttl,
+    });
+  }
+
+  const token = await getNewLoginCredentials(user);
+
+  return successResponses({
+    res,
+    message: "token refreshed successfuly",
+    data: { token },
+  });
+};
