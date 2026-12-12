@@ -1,7 +1,7 @@
 import { create, findOne,find, countDocuments, findById } from "../../DB/DB.repository.js";
 import messageModel from "../../DB/Models/message.model.js";
-import { NotFoundException } from "../../Utils/respones/err.respones.js";
-import { successResponses } from "../../Utils/respones/success.respones.js";
+import { NotFoundException } from "../../Utils/responses/error.responses.js";
+import { successResponses } from "../../Utils/responses/success.responses.js";
 import {userModel} from "../../DB/Models/user.model.js"
 export const sendMessage = async (req,res)=>{
     const {receiverId} = req.params;

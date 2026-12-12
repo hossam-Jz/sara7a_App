@@ -1,5 +1,5 @@
 import { WHITE_LIST } from "../../../config/config.service.js"
-import {BadRequestException} from "../../respones/err.respones.js"
+import {BadRequestException} from "../../responses/error.responses.js"
 
 
 

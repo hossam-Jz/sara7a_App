@@ -1,7 +1,6 @@
 import {
   findOne,
   create,
-  findById,
   updateOne,
   findOneAndUpdate,
 } from "../../DB/DB.repository.js";
@@ -11,8 +10,8 @@ import {
   BadRequestException,
   ConflictException,
   NotFoundException,
-} from "../../Utils/respones/err.respones.js";
-import { successResponses } from "../../Utils/respones/success.respones.js";
+} from "../../Utils/responses/error.responses.js";
+import { successResponses } from "../../Utils/responses/success.responses.js";
 import { encrypt } from "../../Utils/security/encryption.security.js";
 import {
   compareHash,
@@ -20,13 +19,11 @@ import {
 } from "../../Utils/security/security.hash.js";
 import { getNewLoginCredentials } from "../../Utils/token/token.js";
 import { OAuth2Client } from "google-auth-library";
-import { ACCESS_USER_SECRET_TOKEN_EXPIRES_IN, CLIENT_ID } from "../../config/config.service.js";
+import { CLIENT_ID } from "../../config/config.service.js";
 import { providerEnum } from "../../Utils/enums/user.enum.js";
 
 import { logoutTypeEnum } from "../../Utils/enums/user.enum.js";
 import tokenModel from "../../DB/Models/token.model.js";
-import { sendMail, emailSubject } from "../../Utils/emails/email.Utlis.js";
-import { template } from "../../Utils/emails/generateHTML.js";
 import { emailEvents } from "../../Utils/events/email.event.js";
 import { generateOTP } from "../../Utils/generateOtp.js";
 import { revokeTokenKey, set } from "../../DB/Models/redis.service.js";
@@ -37,7 +34,7 @@ export const signup = async (req, res) => {
     model: userModel,
     filter: { email },
   });
-  if (Existuser) ConflictException({ message: " email already exist" });
+  if (Existuser) throw ConflictException({ message: " email already exist" });
   const otp = await generateOTP();
   const OTPHashed = await generateHash({
     plainText: otp,
@@ -162,13 +159,13 @@ export const loginWithGoogle = async (req, res) => {
   const { email, email_verified, given_name, family_name, picture } =
     await verifyGoogleAccont({ idToken });
 
-  if (!email_verified) BadRequestException({ message: "Email not verified" });
+  if (!email_verified) throw BadRequestException({ message: "Email not verified" });
 
   const user = await findOne({ model: userModel, filter: { email } });
 
   if (user) {
     if (user.provider !== providerEnum.GOOGLE)
-      ConflictException({
+      throw ConflictException({
         message: "Email already exists with another provider",
       });
 

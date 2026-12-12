@@ -1,6 +1,6 @@
 import express from "express";
 import { PORT } from "./src/config/config.service.js";
-import { bootstrap } from "./app.controler.js";
+import { bootstrap } from "./app.controller.js";
 import chalk  from "chalk";
 const app = express();
 

@@ -1,9 +1,10 @@
 import { Router } from "express";
-import { authentication } from "../../Middlewares/authentication.middleware.js";
-import { authorization } from "../../Middlewares/authentication.middleware.js";
-import { tokenTypeEnum } from "../../Utils/enums/user.enum.js";
-import { roleEnum } from "../../Utils/enums/user.enum.js";
-import * as userService from "./useR.service.js";
+import {
+  authentication,
+  authorization,
+} from "../../Middlewares/authentication.middleware.js";
+import { roleEnum, tokenTypeEnum } from "../../Utils/enums/user.enum.js";
+import * as userService from "./user.service.js";
 import { localFileUpload } from "../../Utils/multer/local.multer.js";
 import { fileValidation } from "../../Utils/multer/local.multer.js";
 import { validation } from "../../Middlewares/validation.middleware.js";

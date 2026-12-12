@@ -7,8 +7,13 @@ const __dirman = path.resolve();
 
 
 export function attachRouterWithLogger (app,routerPath,router,logFilename){
+    const logsDirectory = path.resolve(__dirman,"./src/loggers");
+    // the folder is git-ignored, so a fresh clone does not have it and
+    // createWriteStream would fail with ENOENT before the server starts
+    fs.mkdirSync(logsDirectory, { recursive: true });
+
     const logStream = fs.createWriteStream(
-        path.resolve(__dirman,"./src/loggers",logFilename),
+        path.join(logsDirectory, logFilename),
         {flags:"a"}, //معناه Append، يعني يضيف البيانات الجديدة في نهاية الملف بدل ما يمسح البيانات القديمة.
     );
 

@@ -2,7 +2,7 @@ import { SALT_ROUND } from "../../config/config.service.js";
 import { hashEnum } from "../enums/security.enum.js";
 import bcrypt from "bcrypt";
 import * as argon2 from "argon2";
-import { BadRequestException } from "../respones/err.respones.js";
+import { BadRequestException } from "../responses/error.responses.js";
 export const generateHash = async ({
   plainText,
   saltRound = SALT_ROUND,

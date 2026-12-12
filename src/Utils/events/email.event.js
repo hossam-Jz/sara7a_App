@@ -1,5 +1,5 @@
 import { EventEmitter } from "node:events";
-import { emailSubject, sendMail } from "../emails/email.Utlis.js";
+import { emailSubject, sendMail } from "../emails/email.utils.js";
 import { template } from "../emails/generateHTML.js";
  
 

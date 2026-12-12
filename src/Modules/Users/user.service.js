@@ -1,5 +1,5 @@
 import { decrypt } from "../../Utils/security/encryption.security.js";
-import { successResponses } from "../../Utils/respones/success.respones.js";
+import { successResponses } from "../../Utils/responses/success.responses.js";
 import {
   deleteOne,
   findById,
@@ -17,7 +17,7 @@ import {
   BadRequestException,
   ForbiddenException,
   NotFoundException,
-} from "../../Utils/respones/err.respones.js";
+} from "../../Utils/responses/error.responses.js";
 import { roleEnum } from "../../Utils/enums/user.enum.js";
 
 export const getprofile = async (req, res) => {
