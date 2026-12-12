@@ -1,6 +1,7 @@
 import joi from "joi";
 
 import { generalFileds } from "../../Middlewares/validation.middleware.js";
+import { logoutTypeEnum } from "../../Utils/enums/user.enum.js";
 
 export const signupSchema = {
   body: joi.object({
@@ -42,5 +43,15 @@ export const resetPasswordSchema = {
      newPassword:generalFileds.newPassword.required(),
      otp:generalFileds.otp,
      confirmPassword:generalFileds.confirmResetPassword
+  })
+};
+
+export const logoutSchema = {
+  body: joi.object({
+    flag: joi
+      .string()
+      .valid(...Object.values(logoutTypeEnum))
+      .required()
+      .messages({ "any.only": "flag must be logout or logoutFromAllDevices" })
   })
 };

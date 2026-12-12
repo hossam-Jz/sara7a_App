@@ -9,6 +9,7 @@ const router = Router();
 
 router.post(
   "/send-message/:receiverId",
+  authentication({ tokenType: tokenTypeEnum.ACCESS }),
   validation(messageValidation.sendMessageSchema),
   messageService.sendMessage,
 );

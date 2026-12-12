@@ -66,14 +66,14 @@ router.patch(
   userService.freezeAccount,
 );
 router.patch(
-  "{/:userId}/resotre-account", // OPTIONAL PARAMS
+  "{/:userId}/restore-account", // OPTIONAL PARAMS
   authentication({ tokenType: tokenTypeEnum.ACCESS }),
   authorization({ accessRole: [roleEnum.USER, roleEnum.ADMIN] }),
   validation(userValidation.freezeSchema),
   userService.resoreAccount,
 );
 router.delete(
-  "/:userId/dard-Dlete-account", 
+  "/:userId/delete-account", 
   authentication({ tokenType: tokenTypeEnum.ACCESS }),
   authorization({ accessRole: [ roleEnum.ADMIN] }),
   validation(userValidation.hardDeleteSchema),

@@ -39,8 +39,8 @@ npm start
 | POST | `/social-login` | idToken | Google sign-in |
 | PATCH | `/forgetPassword` | email | sends a reset OTP |
 | PATCH | `/resetPassword` | email, otp, newPassword, confirmPassword | |
-| POST | `/logout` | flag | `logout` or `logoutFromAllDevices` |
-| POST | `/logout-With-Redis` | - | revokes the access token in Redis |
+| POST | `/logout` | `flag`: `logout` or `logoutFromAllDevices`, anything else is a 400 |
+| POST | `/logout-with-redis` | - | revokes the access token in Redis |
 
 ### Users - `/api/user`
 
@@ -52,17 +52,36 @@ npm start
 | PATCH | `/upload-cover-images` | up to 5 images, field name `attachment` |
 | PATCH | `/update-Password` | oldPassword, newPassword |
 | PATCH | `/:userId?/freeze-account` | freeze my account, or any account if admin |
-| PATCH | `/:userId?/resotre-account` | restore a frozen account |
-| DELETE | `/:userId/dard-Dlete-account` | admin only |
+| PATCH | `/:userId?/restore-account` | restore a frozen account |
+| DELETE | `/:userId/delete-account` | admin only |
 
 ### Messages - `/api/message`
 
 | Method | Path | Notes |
 | --- | --- | --- |
-| POST | `/send-message/:receiverId` | body: content |
-| GET | `/?page=1&limit=2` | my inbox, paginated |
+| POST | `/send-message/:receiverId` | body: content. Needs a token; the sender is taken from it |
+| GET | `/?page=1&limit=10` | my inbox, paginated |
 | PATCH | `/:messageId/read` | toggle read |
 | PATCH | `/:messageId/favotite` | toggle favourite |
+
+## Response shapes
+
+Success: `{ "message": "Done", "data": { ... } }`. The auth endpoints are the exception and return their payload at the top level, as they always have.
+
+Errors: `{ "message": "...", "stack": "...", "extra": ... }` with the status set by the exception: 400 bad request, 401 unauthorized, 403 forbidden, 404 not found, 409 conflict, 429 rate limited, 500 anything unhandled.
+
+The inbox answers with the messages plus `pagination: { currentPage, totalPages, totalMessages }`.
+
+## What changed in the last cleanup pass
+
+These are breaking, so a saved Postman request or a client needs updating:
+
+- `DELETE /api/user/:userId/dard-Dlete-account` is now `DELETE /api/user/:userId/delete-account`.
+- `POST /api/auth/logout-With-Redis` is now `POST /api/auth/logout-with-redis`.
+- `PATCH /api/user/:userId/resotre-account` is now `PATCH /api/user/:userId/restore-account`.
+- `POST /api/message/send-message/:receiverId` now requires an access token, takes the sender from that token, and stores it as `senderId`. **Messages created before this change have no sender**, so they come back without one; they are still readable.
+- `POST /api/auth/logout` needs a valid `flag`; an unknown one is a 400 instead of a 200 that did nothing.
+- The inbox default page size is 10 instead of 2.
 
 ## Auth header
 
@@ -78,7 +97,7 @@ Protected routes expect the token in the `Authorization` header as `USER <token>
 
 ```
 index.js                 entry point
-app.controler.js         express app: middleware, routers, error handler
+app.controller.js        express app: middleware, routers, error handler
 src/config/              env loading
 src/DB/                  mongo connection, redis connection, repository helpers
 src/DB/Models/           mongoose models
