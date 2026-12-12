@@ -16,6 +16,7 @@ router.post(
 router.get(
   "/",
   authentication({ tokenType: tokenTypeEnum.ACCESS }),
+  validation(messageValidation.getMessagesSchema),
   messageService.getMessages,
 );
 router.patch("/:messageId/read",authentication({ tokenType: tokenTypeEnum.ACCESS }),

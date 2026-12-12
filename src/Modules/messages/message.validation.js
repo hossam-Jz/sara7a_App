@@ -21,3 +21,12 @@ export const toggleFavotiteSchema = {
         messageId:generalFileds.messageId
     })
 }
+
+export const getMessagesSchema = {
+    // without this a page or limit that is not a number reached skip() as NaN
+    // and the query blew up with a 500
+    query: joi.object({
+        page: joi.number().integer().min(1).default(1),
+        limit: joi.number().integer().min(1).max(50).default(10)
+    })
+}
