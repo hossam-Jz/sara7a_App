@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { validation } from "../../Middlewares/validation.middleware.js";
-import * as messageValidation from "./message.validation.js ";
+import * as messageValidation from "./message.validation.js";
 import * as messageService from "./message.service.js";
 import { authentication } from "../../Middlewares/authentication.middleware.js";
 import { tokenTypeEnum } from "../../Utils/enums/user.enum.js";
