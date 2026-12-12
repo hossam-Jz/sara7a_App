@@ -17,15 +17,16 @@ export const docededToken = async ({
   authorization,
   tokenType = tokenTypeEnum.ACCESS,
 }) => {
+  if (!authorization)
+    throw UnauthorizedException({ message: "Authorization header is missing" });
+
   const [Bearer, token] = authorization.split(" ") || [];
 
+  if (Bearer !== "ADMIN" && Bearer !== "USER")
+    throw BadRequestException({ message: "Invalid authorization prefix" });
+
   let signature = await getSignature({
-    signatureLevel:
-      Bearer === "ADMIN"
-        ? signatureEnum.ADMIN
-        : Bearer === "USER"
-          ? signatureEnum.USER
-          : BadRequestException({ message: "Invalid signature" }),
+    signatureLevel: Bearer === "ADMIN" ? signatureEnum.ADMIN : signatureEnum.USER,
   });
   const decoded = await verifyToken({
     token,
@@ -42,7 +43,7 @@ export const docededToken = async ({
   if (await findOne({ model: tokenModel, filter: { jti: decoded.jti } }))
     throw UnauthorizedException({ message: "Token is revoked" });
   const user = await findById({ model: userModel, id: decoded.id });
-  if (!user) NotFoundException({ message: "user not found" });
+  if (!user) throw NotFoundException({ message: "user not found" });
   if ((user.changeCredindialsTime?.getTime() || 0) > decoded.iat * 1000)
     throw UnauthorizedException({ message: "Invalid token" });
   return { user, decoded };

@@ -37,7 +37,7 @@ export const signup = async (req, res) => {
     model: userModel,
     filter: { email },
   });
-  if (Existuser) ConflictException({ message: " email already exist" });
+  if (Existuser) throw ConflictException({ message: " email already exist" });
   const otp = await generateOTP();
   const OTPHashed = await generateHash({
     plainText: otp,
@@ -162,13 +162,13 @@ export const loginWithGoogle = async (req, res) => {
   const { email, email_verified, given_name, family_name, picture } =
     await verifyGoogleAccont({ idToken });
 
-  if (!email_verified) BadRequestException({ message: "Email not verified" });
+  if (!email_verified) throw BadRequestException({ message: "Email not verified" });
 
   const user = await findOne({ model: userModel, filter: { email } });
 
   if (user) {
     if (user.provider !== providerEnum.GOOGLE)
-      ConflictException({
+      throw ConflictException({
         message: "Email already exists with another provider",
       });
 
