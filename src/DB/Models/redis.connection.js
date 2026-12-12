@@ -15,6 +15,8 @@ export const redisConnection = async ()=>{
        
     
     } catch (error) {
-        console.error("redis connection error",error)
+        console.error("redis connection error",error);
+        // token revocation and the auth middleware depend on Redis
+        throw error;
     }
 }
