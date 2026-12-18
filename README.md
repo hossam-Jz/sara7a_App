@@ -22,7 +22,7 @@ cp .env.example src/config/dev.env   # then fill in the values
 npm start
 ```
 
-`npm start` runs `node --watch index.js`, so the server restarts when you change a file. It listens on `http://localhost:PORT` (3000 by default).
+`npm start` runs the server; `npm run dev` runs it with `node --watch` so it restarts when you change a file. It listens on `http://localhost:PORT` (3000 by default).
 
 `.env.example` lists every variable the app reads. The real file lives at `src/config/dev.env` and is git-ignored, never commit it.
 
@@ -32,7 +32,7 @@ npm start
 
 | Method | Path | Body | Notes |
 | --- | --- | --- | --- |
-| POST | `/signup` | userName, email, password, phone, gender, role | sends an OTP to the email |
+| POST | `/signup` | userName, email, password, phone, gender | sends an OTP to the email |
 | PATCH | `/confirmEmail` | email, otp | confirms the account |
 | POST | `/login` | email, password | returns `accessToken` and `refreshToken` |
 | POST | `/refresh-token` | - | send the refresh token in the header, returns a new pair |

@@ -1,55 +1,30 @@
-import{TooManyRequestException} from "../Utils/responses/error.responses.js";
+import { TooManyRequestException } from "../Utils/responses/error.responses.js";
 
-const ipRequest = {};
+// Simple in-memory fixed-window limiter, one independent bucket per instance
+// so different route groups can have different limits:
+//   app.use(customRateLimiter())                                   // generous global
+//   router.post("/login", customRateLimiter({ limit: 20, windowMs: 15 * 60 * 1000 }), ...)
+// Note: in-memory state is per-process; use a shared store (e.g. Redis)
+// if the app ever runs multiple instances.
+export const customRateLimiter = ({ limit = 300, windowMs = 2 * 60 * 1000 } = {}) => {
+  const ipRequests = new Map(); // ip -> { count, startTime }
 
-const blockedIps = new Set();
+  return (req, res, next) => {
+    const ip = req.ip;
+    const now = Date.now();
+    const entry = ipRequests.get(ip);
 
-const unBlockresTimer = new Map();
-
-const Rate_Limit = 10;
-const Windows_Ms = 2* 60 * 1000;
-
-
-export const customRateLimiter = ()=>{
-    return (req,res,next)=>{ 
-        const ip = req.ip;
-       
-
-        const currentTime = Date.now()
-        if(blockedIps.has(ip)) throw TooManyRequestException({message:"Too Many Requests, please try again Later "});
-
-        if(!ipRequest[ip]){
-            ipRequest[ip] = {
-                count:1,
-                startTime:currentTime
-            }
-            return next()
-        }
-        const diff = currentTime-ipRequest[ip].startTime;
-        if(diff < Windows_Ms){
-            ipRequest[ip].count++;
-
-            if(ipRequest[ip].count> Rate_Limit){
-                blockedIps.add(ip)
-                if(!unBlockresTimer.has(ip)){
-                    const timer = setTimeout(()=>{
-                        blockedIps.delete(ip);
-                        unBlockresTimer.delete(ip);
-                    },Windows_Ms);
-                    unBlockresTimer.set(ip,timer)
-                }
-                throw TooManyRequestException({message:"Too Many Requests, please try again Later"})
-            }
-        }
-        else{
-            ipRequest[ip] = {
-                count:1,
-                startTime:currentTime
-            }
-        }
-        next();
+    if (!entry || now - entry.startTime >= windowMs) {
+      ipRequests.set(ip, { count: 1, startTime: now });
+      return next();
     }
-}
 
-
-// express-rate-limit مكتبه 
+    entry.count++;
+    if (entry.count > limit) {
+      throw TooManyRequestException({
+        message: "Too Many Requests, please try again later",
+      });
+    }
+    return next();
+  };
+};

@@ -11,13 +11,7 @@ export const signupSchema = {
     confirmPassword: generalFileds.confirmPassword,
     phone: generalFileds.phone,
     gender: generalFileds.gender,
-    role: generalFileds.role,
-    provider: generalFileds.provider,
     DOB: generalFileds.DOB,
-    confirmEmail: generalFileds.confirmEmail,
-    profilePic: generalFileds.profilePic,
-    coverPic: generalFileds.coverPic,
-    ProfileVideo: generalFileds.ProfileVideo,
   })
 };
 export const loginSchema = {

@@ -44,7 +44,11 @@ export const userSchema = new mongoose.Schema(
     DOB: Date,
     confirmEmail: Date,
     confirmEmailOTP: String,
+    confirmEmailOTPExpiresAt: Date,
+    confirmEmailOTPAttempts: { type: Number, default: 0 },
     frogetPasswordOtp: String,
+    frogetPasswordOtpExpiresAt: Date,
+    frogetPasswordOtpAttempts: { type: Number, default: 0 },
     profilePic: String,
     coverPic: [String],
     ProfileVideo: [String],
@@ -59,7 +63,20 @@ export const userSchema = new mongoose.Schema(
   {
     timestamps: true,
     toObject: { virtuals: true },
-    toJSON: { virtuals: true },
+    toJSON: {
+      virtuals: true,
+      // never serialize secrets, whatever endpoint returns the document
+      transform: (doc, ret) => {
+        delete ret.password;
+        delete ret.confirmEmailOTP;
+        delete ret.confirmEmailOTPExpiresAt;
+        delete ret.confirmEmailOTPAttempts;
+        delete ret.frogetPasswordOtp;
+        delete ret.frogetPasswordOtpExpiresAt;
+        delete ret.frogetPasswordOtpAttempts;
+        return ret;
+      },
+    },
   },
 );
 

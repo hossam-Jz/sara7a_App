@@ -71,9 +71,10 @@ export const validation = (schema)=>{
         const validationError = [];
         for (const Key of Object.keys(schema)) {
 
-            const validationResults = schema[Key].validate(req[Key], { abortEarly: false });
-            
-            if(validationResults.error) validationError.push({Key,details:validationResults.error.details})}
+            const validationResults = schema[Key].validate(req[Key], { abortEarly: false, stripUnknown: true });
+
+            if(validationResults.error) validationError.push({Key,details:validationResults.error.details})
+            else req[Key] = validationResults.value;}
 
             if(validationError.length) throw BadRequestException({message:"validation error",extra:validationError});
         

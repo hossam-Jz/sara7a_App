@@ -1,6 +1,7 @@
 import multer from "multer";
 import path from "node:path";
 import fs from "fs";
+import { randomUUID } from "node:crypto";
 
 export const fileValidation = {
   image: ["image/png", "image/jpg", "image/jpeg", "image/webp"],
@@ -26,12 +27,10 @@ export const localFileUpload = ({customPath = "general", validation = []}) => {
       cb(null, fullPath);
     },
     filename: (req, file, cb) => {
-      const uniqueFileName =
-        Date.now() +
-        "-" +
-        Math.round(Math.random() * 1e9) +
-        "-" +
-        file.originalname;
+      // never trust originalname in a filesystem path (traversal / weird chars);
+      // keep only a sanitized extension
+      const ext = path.extname(file.originalname).toLowerCase().replace(/[^.a-z0-9]/g, "");
+      const uniqueFileName = `${Date.now()}-${randomUUID()}${ext}`;
         file.finalPath = `${basePath}/${req.user.id}/${uniqueFileName}`;
       cb(null, uniqueFileName);
     },
@@ -41,7 +40,7 @@ export const localFileUpload = ({customPath = "general", validation = []}) => {
     if(validation.includes(file.mimetype)) cb(null,true);
     else cb(new Error("Invalid file type"),false);
    }
-  return multer({ fileFilter, storage  });
+  return multer({ fileFilter, storage, limits: { fileSize: 10 * 1024 * 1024, files: 5 } });
 };
 
 
