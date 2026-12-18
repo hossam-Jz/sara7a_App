@@ -15,7 +15,7 @@ const whiteList = WHITE_LIST.split(",");
             callback(BadRequestException({message:"not Allowed By Cors"}));
         }
     },
-    methods:["GET","POST","PATCH"]
+    methods:["GET","POST","PATCH","PUT","DELETE"]
 }
 return corsOptions;  
 

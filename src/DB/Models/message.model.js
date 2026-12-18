@@ -28,7 +28,16 @@ const messageSchema = new mongoose.Schema(
          default:false
     }
   },
-  { timestamps: true },
+  {
+    timestamps: true,
+    toJSON: {
+      // anonymity: the receiver must never see who sent a message
+      transform: (doc, ret) => {
+        delete ret.senderId;
+        return ret;
+      },
+    },
+  },
 );
     messageSchema.index({receiverId:1})
     messageSchema.index({senderId:1})

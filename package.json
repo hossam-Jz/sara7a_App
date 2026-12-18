@@ -1,10 +1,11 @@
 {
-  "name": "assignment12",
+  "name": "sara7a-app",
   "version": "1.0.0",
-  "description": "",
+  "description": "Anonymous messaging REST API built with Express 5, MongoDB (Mongoose) and Redis.",
   "main": "index.js",
   "scripts": {
-    "start": "node --watch index.js"
+    "start": "node index.js",
+    "dev": "node --watch index.js"
   },
   "keywords": [],
   "author": "",

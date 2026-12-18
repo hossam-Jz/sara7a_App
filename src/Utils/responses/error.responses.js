@@ -53,5 +53,10 @@ export const TooManyRequestException =  ({
 
 export const glopalHandelError =  (err, req, res, next) => {
   const statusCode = err.statusCode || 500;
-  return res.status(statusCode).json({ message: err.message,stack: err.stack , extra: err.extra });
+  const isDev = (process.env.MODE || process.env.NODE_ENV) === "development";
+  return res.status(statusCode).json({
+    message: err.message,
+    ...(isDev ? { stack: err.stack } : {}),
+    extra: err.extra,
+  });
 };

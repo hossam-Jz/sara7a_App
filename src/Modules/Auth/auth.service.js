@@ -29,7 +29,7 @@ import { generateOTP } from "../../Utils/generateOtp.js";
 import { revokeTokenKey, set } from "../../DB/Models/redis.service.js";
 
 export const signup = async (req, res) => {
-  const { userName, email, password, gender, phone ,role} = req.body;
+  const { userName, email, password, gender, phone } = req.body;
   const Existuser = await findOne({
     model: userModel,
     filter: { email },
@@ -57,7 +57,10 @@ export const signup = async (req, res) => {
       gender,
       phone: encryptPhone,
       confirmEmailOTP: OTPHashed,
-      role
+      confirmEmailOTPExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      confirmEmailOTPAttempts: 0,
+      // role/provider intentionally omitted: schema defaults (user/system)
+      // apply, clients can never self-register as admin or pre-confirmed.
     },
   });
   
@@ -72,6 +75,16 @@ export const signup = async (req, res) => {
     data: user,
   });
 };
+const OTP_MAX_ATTEMPTS = 5;
+
+// Returns an error message if the OTP is expired or attempts are exhausted,
+// otherwise null. Old records without an expiry stay valid (backward compatible).
+const otpProblem = (expiresAt, attempts) => {
+  if (expiresAt && expiresAt.getTime() < Date.now()) return "OTP expired, request a new one";
+  if ((attempts || 0) >= OTP_MAX_ATTEMPTS) return "too many OTP attempts, request a new one";
+  return null;
+};
+
 export const confirmEmail = async (req, res) => {
   const { email, otp } = req.body;
 
@@ -86,13 +99,19 @@ export const confirmEmail = async (req, res) => {
 
   if (!user) throw NotFoundException({ message: "user not found" });
 
+  const problem = otpProblem(user.confirmEmailOTPExpiresAt, user.confirmEmailOTPAttempts);
+  if (problem) throw BadRequestException({ message: problem });
+
   const isMatch = await compareHash({
     plainText: otp,
     cipherText: user.confirmEmailOTP,
     algorithm: hashEnum.bcrypt,
   });
 
-  if (!isMatch) throw NotFoundException({ message: "invalid OTP" });
+  if (!isMatch) {
+    await updateOne({ model: userModel, filter: { email }, data: { confirmEmailOTPAttempts: (user.confirmEmailOTPAttempts || 0) + 1 } });
+    throw BadRequestException({ message: "invalid OTP" });
+  }
 
  await updateOne({
   model:userModel,
@@ -100,7 +119,9 @@ export const confirmEmail = async (req, res) => {
   data:{
     confirmEmail:Date.now(),
     $unset:{
-      confirmEmailOTP:true
+      confirmEmailOTP:true,
+      confirmEmailOTPExpiresAt:true,
+      confirmEmailOTPAttempts:true
     }
   }
  })
@@ -254,6 +275,8 @@ export const forgetPassword = async (req,res)=>{
   },
     data:{
       frogetPasswordOtp:hashOtp,
+      frogetPasswordOtpExpiresAt: new Date(Date.now() + 10 * 60 * 1000),
+      frogetPasswordOtpAttempts: 0,
     }
   })
 
@@ -286,13 +309,19 @@ export const resetPassword = async (req,res)=>{
 
   if(!user) throw NotFoundException({message:"user Not Found"});
 
+  const problem = otpProblem(user.frogetPasswordOtpExpiresAt, user.frogetPasswordOtpAttempts);
+  if (problem) throw BadRequestException({ message: problem });
+
   const isVaildOtp = await compareHash({
     plainText:otp,
     cipherText:user.frogetPasswordOtp,
     algorithm:hashEnum.bcrypt
   });
 
-  if(!isVaildOtp) throw BadRequestException({message:"invalid OTP"});
+  if(!isVaildOtp) {
+    await updateOne({ model: userModel, filter: { email }, data: { frogetPasswordOtpAttempts: (user.frogetPasswordOtpAttempts || 0) + 1 } });
+    throw BadRequestException({message:"invalid OTP"});
+  }
 
   const hashNewPassword = await generateHash({
     plainText:newPassword,
@@ -304,7 +333,9 @@ export const resetPassword = async (req,res)=>{
     filter:{email},
     data:{
       password:hashNewPassword,
-      $unset:{frogetPasswordOtp:true}
+      // invalidate every token issued before the reset
+      changeCredindialsTime: Date.now(),
+      $unset:{frogetPasswordOtp:true, frogetPasswordOtpExpiresAt:true, frogetPasswordOtpAttempts:true}
     }
   });
 

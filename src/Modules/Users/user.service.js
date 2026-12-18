@@ -98,6 +98,8 @@ export const updatePassword = async (req, res) => {
     filter: { _id: req.user._id },
     data: {
       password: hashPaswword,
+      // invalidate tokens issued before the password change
+      changeCredindialsTime: Date.now(),
     },
   });
   return successResponses({
